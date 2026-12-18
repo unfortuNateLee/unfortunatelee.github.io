@@ -14792,9 +14792,11 @@ const walkInput=(()=>{
   button.blur()
   try{localStorage.setItem(storageKey,sticks?'sticks':'arrows')}catch{}
  }
- let saved=false
- try{saved=localStorage.getItem(storageKey)==='sticks'}catch{}
- layout(saved)
+ // An explicit choice wins, even on a tablet with a paired mouse.
+ let saved
+ try{saved=localStorage.getItem(storageKey)}catch{}
+ const touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches
+ layout(saved==='sticks'||(saved!=='arrows'&&touch))
  window.addEventListener('resize',releaseTouch)
 
  // Gamepads are paired by the operating system. Poll inside the existing

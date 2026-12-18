@@ -50,6 +50,16 @@ aside{position:relative;border-block:1px solid #b6b4a2}
 #chapters button[aria-current]{background:#244b3d;color:#fff}
 #chapters button[aria-current] time{color:#ffe5ba}
 #chapters button[aria-current]:after{content:'';margin-left:auto;border:5px solid transparent;border-left:7px solid #f6dfb6;border-right:0}
+.walkInvite{display:flex;align-items:center;gap:clamp(16px,2vw,30px);margin-top:22px;padding:22px clamp(22px,2.6vw,38px);
+ background:var(--ink);color:var(--paper);border-radius:6px;text-decoration:none}
+.walkInvite:hover{color:var(--paper)}
+.walkInvite .doorway{flex:none;width:72px;height:76px;color:#ffe5ba}
+#exploreIntro{font-size:clamp(15px,1.2vw,17px);text-wrap:pretty}
+#exploreIntro strong{display:block;font:400 clamp(31px,2.6vw,40px)/1.1 var(--serif);letter-spacing:-.03em;margin-bottom:5px}
+#exploreLabel{display:flex;align-items:center;justify-content:center;gap:15px;margin-left:auto;flex:none;
+ padding:17px clamp(21px,2vw,30px);background:#ffe5ba;color:var(--ink);font-size:clamp(18px,1.5vw,22px);font-weight:650;line-height:1.4;border-radius:5px}
+#exploreLabel svg{width:24px;height:24px}
+.walkInvite:is(:hover,:focus-visible) #exploreLabel{background:white}
 #album,#places,footer{border-top:1px solid var(--line);margin-top:clamp(40px,4.1vw,65px);padding-top:clamp(25px,2.7vw,42px)}
 .sectionHead{align-items:end;margin-bottom:24px}
 .sectionHead>p,footer p{font-size:15px;color:var(--muted);text-wrap:pretty}
@@ -117,6 +127,8 @@ dialog .pair.wipe{max-width:min(100%,(100dvh - 128px)*1.3333)}
  #chapters{position:static;display:flex;overflow:auto;scroll-snap-type:x proximity}
  #chapters button{flex:none;width:auto;scroll-snap-align:start;gap:8px;white-space:nowrap;border-bottom:0;padding:11px 15px;min-height:46px;border-right:1px solid var(--line)}
  #chapters button[aria-current]:after{display:none}
+ .walkInvite{padding:18px;gap:16px;margin-top:16px}
+ .walkInvite .doorway{width:54px;height:58px}
  .sectionHead{align-items:start;flex-direction:column;gap:9px;margin-bottom:15px}.sectionHead>p{width:auto;max-width:600px}
  #album{margin-top:18px;border:0}
  .pair{gap:9px}.detailInfo{align-items:start;flex-direction:column}
@@ -127,6 +139,10 @@ dialog .pair.wipe{max-width:min(100%,(100dvh - 128px)*1.3333)}
  .overline{font-size:10px;letter-spacing:.1em}.tile{font-size:18px}
  nav{gap:14px;flex-wrap:wrap}nav a,.primary{font-size:13px}nav .primary{gap:5px;padding:10px 12px}
  .start{gap:10px}.runtime{font-size:13px;padding-left:12px}.play{width:40px}
+ .walkInvite{display:grid;grid-template-columns:auto 1fr;gap:16px 13px}
+ #exploreIntro{font-size:14px;line-height:1.4}
+ #exploreIntro strong{font-size:28px}
+ #exploreLabel{grid-column:1/-1;margin:0;padding:14px 8px;gap:10px}
  .bar{flex-wrap:wrap;gap:10px;padding-top:12px}.tools{gap:6px}
  #pairViewer .tools{width:100%}#pairViewer .prev{margin-left:auto}
  .pair:not(.wipe){grid-template-columns:1fr}
