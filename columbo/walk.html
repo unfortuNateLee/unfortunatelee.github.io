@@ -12,9 +12,24 @@ footer{bottom:max(18px,env(safe-area-inset-bottom))}
 footer span{font-size:13px;line-height:1.45}
 @media(max-width:620px),(max-height:490px){footer span{display:none}footer{left:7px;right:7px;gap:3px}}
 @media(max-width:340px){#stance{flex-direction:column}}
-body.atDesk footer span{visibility:hidden}#seasonName{background:none;padding:0;box-shadow:none;color:inherit;letter-spacing:inherit;font:inherit;white-space:nowrap}
+body.atDesk footer span{visibility:hidden}
+/* Native form controls and their text need their own WebKit overrides. */
+html, body, canvas, nav, footer, nav *, footer * {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html { overscroll-behavior: none; -webkit-text-size-adjust: 100% }
+nav {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  justify-content: flex-end;
+}
+nav select { min-height: 44px; cursor: pointer; font-size: 16px; max-width: 48%; padding: 8px }
+nav #jump { max-width: min(52%, 250px) }
 /* Two thumb areas share the same action buttons as the arrow pad. */
-nav select { min-height: 44px; cursor: pointer }
 footer {
   --disc: clamp(112px, 30vw, 148px);
   left: max(12px, env(safe-area-inset-left));
@@ -28,7 +43,7 @@ footer button { cursor: pointer; -webkit-tap-highlight-color: transparent }
 #arrows br, .stick, footer.sticks :is(#arrows,#tips) { display: none }
 #arrows [data-key=w] { grid-column: 2 }
 #arrows [data-key=a] { grid-column: 1 }
-#arrows button:active, #leap:active { background: #ffda93; color: #163432 }
+#arrows button:active { background: #ffda93; color: #163432 }
 #tips { align-self: end; padding: 8px 12px; font-size: 12px; text-align: center }
 #actions { display: grid; justify-items: center; gap: 6px; min-width: 0; width: auto }
 #layout {
@@ -42,7 +57,7 @@ footer button { cursor: pointer; -webkit-tap-highlight-color: transparent }
 #layout button[aria-pressed=true] { background: #ffda93; color: #163432 }
 #stance { flex-direction: row; gap: 5px }
 #stance #run { position: static; width: 64px }
-#stance button { width: 78px }
+#stance button { width: 100px }
 footer.sticks { align-items: center }
 .sticks .stick {
   display: grid; place-items: center; flex: none; width: var(--disc); height: var(--disc);
@@ -72,6 +87,7 @@ footer.sticks { align-items: center }
   padding: 7px 12px; border-radius: 12px; border: 1px solid #ffffff55;
 }
 @media(max-width:540px) {
+  .sticks #actions { min-height: var(--disc); align-items: center }
   .sticks #stance { flex-direction: column; gap: 4px }
   .sticks #stance button, .sticks #stance #run { width: 70px; height: 42px }
   .sticks #layout { position: absolute; bottom: calc(100% + 7px) }
@@ -79,8 +95,7 @@ footer.sticks { align-items: center }
   #padHelp { font-size: 12px; top: 71px }
 }
 @media(max-width:365px) {
-  nav select { font-size: 12px; padding-inline: 4px }
-  nav #jump { max-width: 32vw }
+  nav select { padding-inline: 4px }
   footer { left: 5px; right: 5px; gap: 2px }
   #arrows { min-width: 0; width: auto; grid-template-columns: repeat(3, 46px); gap: 3px }
   #arrows button { width: 46px }
@@ -98,7 +113,7 @@ footer.sticks { align-items: center }
   .sticks #stance button, .sticks #stance #run { width: 62px }
 }
 </style>
-<nav><span>Columbo Ave<br><small><span id="seasonName">2003 · EVERYDAY</span></small></span><select id="mode" aria-label="Furnishing"><option>Christmas</option><option selected>Everyday</option><option>House only</option></select><select aria-label="Jump to a room or outdoor view" id="jump"><option value="">Go to a view</option></select></nav>
+<nav><select id="mode" aria-label="Scene"><option>Christmas</option><option selected>Everyday</option><option>Night</option><option>House only</option></select><select aria-label="Jump to a room or outdoor view" id="jump"><option value="">Go to a view</option></select></nav>
 <footer><div id="arrows"><button data-key="w" aria-label="Forward">↑</button><button id="run" aria-pressed="false" title="Toggle running">Run</button><br><button data-key="a" aria-label="Left">←</button> <button data-key="s" aria-label="Back">↓</button> <button data-key="d" aria-label="Right">→</button></div><span id="tips">Drag to look · Tap a door<br>Arrows or WASD to walk<br>Shift to run · C to crouch<br>Space to jump<br>Gamepad · press a button</span>
 <div class="stick" id="moveStick" aria-label="Left stick to move"><b>Move</b></div>
 <div id="actions">
@@ -106,7 +121,7 @@ footer.sticks { align-items: center }
   <button id="arrowMode" aria-pressed="true">Arrows</button>
   <button id="stickMode" aria-pressed="false">Thumbsticks</button>
  </div>
- <div id="stance"><button id="crouch" aria-pressed="false" title="Toggle crouch (C)">Crouch</button><button id="leap" title="Jump (Space)">Jump</button></div>
+ <div id="stance"><button id="crouch" aria-pressed="false" title="Toggle crouch (C)">Crouch</button></div>
 </div>
 <div class="stick" id="lookStick" aria-label="Right stick to look"><b>Look</b></div>
 </footer>
@@ -12583,8 +12598,9 @@ buildSite()
 const places={'Christmas morning':[208,410,-2.333],'Tree · #29':[150,440,-2.454],'Christmas dinner':[134,231,-.144],'Christmas kitchen':[383,140,-.696],'Across the street':[379,1470,.084],'Street':[344,1320,.07],'Mailbox':[573,1156,-.165],'Front walk':[370,836,-.16],'Driveway':[1010,1200,-.539],'Family cars':[1030,1460,-.758],'At the garage':[759,645,3.068],'Vanagon hatch':[812,614,-3.043],'Taurus wagon':[-144,1464,.628],'Taurus hatch':[548,1365,-1.011],'East neighbor':[1110,687,.875],'Southeast across Columbo':[835,1120,2.606],'Along Columbo':[1020,1318,-1.692],'East house from Columbo':[1188,1290,.596],'Deck view':[535,-25,0],'Back lawn':[485,-1030,3.12],'Gas meter':[930,-128,-2.797],'Back fence':[889.52,-2512.5,-.741],'Yellow shed':[603,-1430,.01],'Ballpark':[645,-1760,-.14],'West gate':[-67,380,0],'Back steps':[910,-452,-2.39],'Front steps':[330,690,0],'Maggie':[365,118,1.405],'Buffy':[192,436,-1.078],'Piano':[239,427,-1.45],'Music lamp':[137,427,-1.382],
  'Sofa':[154,389,-3.042],'Recliner':[148,392,-.698],'Stair chair':[117,360,1.681],
  'Candle bracket':[156,378,.334],'Thermostat':[206,381,1.487],'Banister':[292,504,0],'Front entry':[330,536,0],'Living room':[238,304,-2.69],'School portraits':[204.5, 199, 3.14159],'Dining room':[128,241,-.087],'Stained glass':[172,201,-.556],'China cabinet':[201,187,-1.747],'Grocery list':[431,132,3.14159],'Refrigerator photos':[421,93,3.14159],'Refrigerator':[343, 80, 2.51],'Kitchen':[463,146,-1.19],'Mantel photographs':[533, 447, 1.5],'Bookcase photographs':[536, 520, 1.571],'WAVY 10':[527,298,1.38],'Television':[509, 356, 0.8],'Family room':[537,262,-2.91],'Portrait · #66':[589,387,-1.64],'Hearth · #53':[457,323,2.23],'TV cart · #72':[538,461,.01],'TV cabinet · #72':[493,321,1.21],'North bookcase · #72':[515,340,-.52],'Family window · #44':[531,218,3.14],'Laundry':[750,188,.13],'Half bath':[883,158,.20],'Vanity':[809,146,1.62],'Laundry doors':[764,85,-2.93],'Garage':[816,449,0],'Garage piles':[830,358,-2.8],'Garage · side door':[867,288,1.43],'Garage · overhead':[799,434,3.14],'Garage · garden tools':[761,410,1.42],'Garage · west alcove':[794,390,-1.74],'Garage · furnace':[791,351,.71],'Side entrance':[1053,282,-1.58],'Driveway door':[800,681,0],'Upstairs landing':[333,219,.1],'Landing rail':[404,218,-2.836],'Hall bath':[357,189,-.10],'Hall shower':[349,77,1.2],'Primary bath':[227,189,.10],'Primary shower':[235,77,-1.2],'Ted & Diane':[260,246,-2.47],'Bedroom TV':[114,290,2.16],'Rocker':[167,327,-1.10],'Writing desk':[205,440,-2.72],'Large walk-in':[69,167,0],'Small walk-in':[308,491,1.06],'Beanie Babies':[383,236,2.67],'Display case':[381,306,1.57],'Nate · snapshots':[567, 107, -1.571],'Nate':[535,251,.14],'Nate bed':[595,105,-1.6],'Nate desk':[547,146,2.13],'Nate shelves':[591,158,.04],'Nate pens':[547,216,1.57],'Nate dresser':[549,125,1.44],'Kristen · photographs':[535, 457, 1.571],'Kristen':[416,384,2.58],'Daybed':[471,438,1.76],'Play kitchen':[466,464,-2.7],'Toy net':[497,445,-2.35],'Dollhouse':[506,442,-1.571],'FROG · photographs':[790, 402, 1.571],'FROG · desk drawers':[845, 524, 1.99],'FROG · file cabinet':[807, 329, 1.258],'FROG':[752,421,1.68],'FROG poster':[832,446,-1.55],'FROG · IBM PS/1':[851,503,1.874],'FROG · PS/1 screen':[856,515,1.571],'FROG closet':[801,443,0],'Garage steps':[801,141,Math.PI],'Stairs · #28':[123,346,2.33],'Bay · #36':[198,145,-.493],'Living room window':[140,282,Math.PI],'Family room window':[514,269,Math.PI],'Dining · #38':[114,375,0],'Living · #39':[57,38,2.90],'Kitchen · #42':[317,125,-2.56],'Sink · #31':[388,149,-.67],'Open sink · #31':[348,92,-.08],'Breakfast · #43':[343,103,1.65],'Farm table · #75':[534,218,.26],'Phone and fridge · #42':[359,76,2.82],'Deck doors · #75':[483,131,.39],'Backyard · #8':[516,88,0],'Deck steps':[589,-315,1.57],'Dog bowls':[637,165,.15],'Family opening · #44':[498,77,2.84],'Laundry doorway · #44':[523,181,1.66],'Entry turn':[330,487,-1.42],'Hutch · #39':[62,160,2.19],'Wall · #40':[275,484,-.53],'Coat closet · #40':[149,407,.56]}
-let x,z,yaw,pitch,keys={},drag
+let x,z,yaw,pitch,keys={}
 let dogView=false,overlook=false,dollView=false;function go(k){
+ viewLens.reset()
  if(!christmas&&(/^(Christmas |Tree · )/.test(k)))setSeason('Christmas')
  resetStance();dirty=true;
  const deskScreen=k==='FROG · PS/1 screen'
@@ -12603,7 +12619,7 @@ let dogView=false,overlook=false,dollView=false;function go(k){
  cam.zoom=extra?extra[1]*(innerWidth<innerHeight?.74:1):k==='Nate pens'?3.6:1;cam.updateProjectionMatrix();[x,z,yaw]=places[k];cam.position.y=['Side entrance','Driveway door','Mailbox'].includes(k)?62:outsideNames.includes(k)?(k==="Deck view"?106:62):eye+(k.startsWith("FROG")?F:(k==="Deck steps"||k==="Dog bowls"||k==="Entry turn"||k==="Garage steps"||k==="Stairs · #28"||k==="Bay · #36"||k.endsWith(" window")||k.includes(" · #"))?0:k.startsWith("Garage")?G:Object.keys(places).indexOf(k)>=Object.keys(places).indexOf("Upstairs landing")?U:0);pitch=extra?extra[0]:k==='Living room'?-.19:dogView?k==='Buffy'?-.183:-.2:k==='FROG'?-.38:k==='FROG poster'?-.30:k==='Garage piles'?-.41:k==='Garage'?-.31:outsideNames.includes(k)?([.115,.19,.12,-.09,.13,.08,-.57,.02,.12,.03,-.089,-.165,-.42][outsideNames.indexOf(k)]):k==='Kristen'?-.32:k==='Daybed'?-.3:k==='Play kitchen'?-.83:k==='Dollhouse'?-.12:k==='Toy net'?.06:k==='Nate pens'?-.49:k==='Nate dresser'?-.13:k==='Nate'?-.25:k==='Nate bed'?-.22:k==='Nate desk'?-.33:k==='Nate shelves'?-.08:['Ted & Diane','Bedroom TV','Writing desk','Large walk-in','Small walk-in'].includes(k)?-.26:k==='Rocker'?-.42:k.endsWith(' shower')?-.29:k==='Hall bath'||k==='Primary bath'?-.32:k==='Beanie Babies'?-.49:k==='Display case'?-.54:k==='Laundry'?-.19:k==='Half bath'?-.34:k==='Vanity'?-.18:k==='Laundry doors'?-.16:k==='Family room'?-.19:k==='Portrait · #66'?-.2:k==='Hearth · #53'?-.23:k==='North bookcase · #72'?-.25:k==='TV cabinet · #72'?-.51:k==='TV cart · #72'?-.22:k==='Family window · #44'?-.15:k==='Deck steps'?-.78:k==='Dog bowls'?-.98:k==='Backyard · #8'?-.29:k==='Laundry doorway · #44'?-.45:k==='Open sink · #31'?-.73:k==='Kitchen'?-.25:k==='Sink · #31'?-.36:k==='Breakfast · #43'?-.22:k==='Farm table · #75'?-.35:k==='Phone and fridge · #42'?-.26:k==='Deck doors · #75'?-.18:k==='Family opening · #44'?-.23:k==='Entry turn'?-.42:k==='Stairs · #28'?-.34:k==='Family room'?-.32:k==='Garage steps'?-.55:k==='Garage'?.13:k.includes('bath')?-.46:-.1;keys={}}
 // Keep support independent of camera animation. Existing floor tests refer to
 // the standing eye over the supporting surface, including on the three stairs.
-const crouchButton=document.getElementById('crouch'),jumpButton=document.getElementById('leap')
+const crouchButton=document.getElementById('crouch')
 const crouchEye=33
 let crouching=false,eye=110,lift=0,velocity=0
 function standingY(){return cam.position.y+(110-eye)-lift}
@@ -12613,6 +12629,7 @@ function resetStance(){
  crouchButton.textContent='Crouch'
 }
 function leaveDetail(){
+ viewLens.reset()
  if(overlook)cam.position.y=62
  if(dogView)cam.position.y=110
  if(dollView)cam.position.y=U+110
@@ -12676,7 +12693,7 @@ function stanceKeys(e){
  }else keys[key]=true
 }
 crouchButton.onclick=()=>{toggleCrouch();crouchButton.blur()}
-jumpButton.onclick=()=>{leap();jumpButton.blur()}
+
 
 let furnished=true
 function travelSpeed(){
@@ -12973,17 +12990,6 @@ const displayDoors=Array.from({length:4},(_,row)=>({
  y:U+29.6+25*row,progress:0,target:0,
  parts:movable.filter(o=>o.name.endsWith('Lift door '+(row+1))).map(o=>[o,o.matrix.clone()])
 }))
-let shelfTap
-r.domElement.addEventListener('pointerdown',e=>{
- shelfTap=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null
-})
-r.domElement.addEventListener('pointermove',e=>{
- if(shelfTap&&Math.hypot(e.clientX-shelfTap[0],e.clientY-shelfTap[1])>6)shelfTap=null
-})
-r.domElement.addEventListener('pointerup',e=>{
- if(shelfTap)pickDisplay(e)
- shelfTap=null
-})
 function pickDisplay(e){
  if(!furnished||cam.position.y<U||x<292||x>419||z<193||z>355)return
  const b=r.domElement.getBoundingClientRect(),ray=new T.Raycaster()
@@ -13961,21 +13967,6 @@ function swingWarning(){
  add(serviceDoor,swingService)
  for(const panel of [...sections,pullCord])add(panel,liftGarage)
  for(const leaf of utilityLeaves)add(leaf.parts,()=>swingUtility(leaf))
- let tap=null
- canvas.addEventListener('pointerdown',e=>{
-  tap=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}:null
- })
- function moved(e){
-  return !tap||tap.id!==e.pointerId||Math.hypot(tap.x-e.clientX,tap.y-e.clientY)>(e.pointerType==='touch'?10:5)
- }
- canvas.addEventListener('pointermove',e=>{if(moved(e))tap=null})
- for(const key of ['pointercancel','lostpointercapture'])canvas.addEventListener(key,()=>tap=null)
- window.addEventListener('blur',()=>tap=null)
- canvas.addEventListener('pointerup',e=>{
-  const pick=!moved(e)&&e.timeStamp-tap.t<650
-  tap=null
-  if(pick)pickDoor(e)
- })
  pickDoor=e=>{
   const box=canvas.getBoundingClientRect()
   cam.updateMatrixWorld()
@@ -14076,6 +14067,234 @@ const drawHouse=(()=>{
 })()
 
 let dirty=true
+// Inspect from a temporary camera position. The walker stays on the original
+// floor, so returning from a close-up never strands them inside furniture.
+const viewLens=(()=>{
+ const canvas=r.domElement, fingers=new Map()
+ const clamp=T.MathUtils.clamp
+ let pending=null,span=0,base=null,focus=null
+ function clearTap(){
+  if(pending)clearTimeout(pending.timer)
+  pending=null
+ }
+ function zoom(value){
+  if(cam.zoom===value)return
+  cam.zoom=value
+  cam.updateProjectionMatrix()
+  dirty=true
+ }
+ function restoreEye(){
+  if(focus)cam.position.copy(focus.eye)
+ }
+ function reset(){
+  clearTap()
+  if(base===null)return
+  restoreEye()
+  if(focus){
+   yaw=focus.yaw
+   pitch=focus.pitch
+   focus=null
+  }
+  zoom(base)
+  base=null
+  dirty=true
+ }
+ function magnify(ratio){
+  if(!(ratio>0&&Number.isFinite(ratio)))return
+  if(base===null)base=cam.zoom
+  const next=clamp(cam.zoom*ratio,base,base*6)
+  if(next<=base)return reset()
+  if(focus){
+   focus.animating=false
+   focus.progress=Math.min(1,(next/base-1)/(focus.factor-1))
+  }
+  zoom(next)
+ }
+ // Raycast only visible surfaces in the current floor's render layers.
+ // Ignore contact shadows, lamp glow, transparent panes and hidden contents.
+ function surface(origin,direction,limit){
+  const ray=new T.Raycaster(origin,direction,cam.near,limit)
+  ray.layers.mask=cam.layers.mask
+  let nearest
+  const hits=[]
+  for(const m of scene.children){
+   if(!m.isMesh||!m.visible||!m.material.visible||!m.material.depthWrite)continue
+   ray.intersectObject(m,false,hits)
+   if(hits.length){
+    nearest=hits[0]
+    ray.far=nearest.distance
+    hits.length=0
+   }
+  }
+  return nearest
+ }
+ function clear(a,b){
+  const delta=b.clone().sub(a),length=delta.length()
+  return !surface(a,delta.normalize(),length-.5)
+ }
+ function inspect(e){
+  if(base!==null)return reset()
+  if(lift||velocity)return
+  const rect=canvas.getBoundingClientRect()
+  const point=new T.Vector3(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height,0)
+  cam.updateMatrixWorld()
+  const eye=cam.position.clone(),direction=point.unproject(cam).sub(eye).normalize()
+  const hit=surface(eye,direction,cam.far)
+  if(!hit||!hit.face)return
+  // A merged room mesh may contain hundreds of unrelated objects. Keep
+  // the tapped point centered and use the actual triangle's world normal.
+  const {object,instanceId,point:target}=hit
+  const transform=object.matrixWorld.clone()
+  if(instanceId!==undefined){
+   const instance=new T.Matrix4()
+   object.getMatrixAt(instanceId,instance)
+   transform.multiply(instance)
+  }
+  const normal=hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(transform))
+  // Individual prints have their own geometry. Frame the whole photo even
+  // on a narrow phone, unless something obscures the middle of the print.
+  let photoSpan=0
+  if(object.userData.print){
+   const bounds=new T.Box3().setFromObject(object)
+   const center=bounds.getCenter(new T.Vector3())
+   if(clear(eye,center)){
+    const s=bounds.getSize(new T.Vector3())
+    photoSpan=Math.max(Math.hypot(s.x,s.z)/cam.aspect,s.y)
+    target.copy(center)
+   }
+  }
+  const distance=eye.distanceTo(target)
+  const back=eye.clone().sub(target).normalize()
+  if(normal.dot(back)<0)normal.negate()
+  // Slide toward a head-on view. If another object blocks the slide or
+  // the new line of sight, approach along the original clear ray instead.
+  let factor=cam.zoom>2?1.45:1.85
+  let range=Math.min(distance,Math.max(5,.68*distance))
+  if(photoSpan){
+   // At this distance the print occupies 70% of the tighter dimension.
+   const fit=photoSpan/(1.4*Math.tan(T.MathUtils.degToRad(cam.getEffectiveFOV()/2)))
+   range=Math.min(.94*distance,clamp(range,fit*1.12,fit*5))
+   factor=clamp(range/fit,1.1,5)
+  }
+  const end=target.clone().addScaledVector(back,range)
+  for(const bias of [photoSpan?1:.9,.45]){
+   const facing=back.clone().lerp(normal,bias).normalize()
+   const candidate=target.clone().addScaledVector(facing,range)
+   if(clear(eye,candidate)&&clear(candidate,target)){
+    end.copy(candidate)
+    break
+   }
+  }
+  base=cam.zoom
+  focus={eye,end,target,yaw,pitch,factor,progress:0,
+         start:performance.now(),animating:true}
+  dirty=true
+ }
+ function place(t){
+  if(!focus)return
+  const f=focus
+  if(f.animating){
+   const u=clamp((t-f.start)/330,0,1)
+   f.progress=u*u*(3-2*u)
+   f.animating=u<1
+   zoom(base*(1+(f.factor-1)*f.progress))
+   dirty=true
+  }
+  cam.position.lerpVectors(f.eye,f.end,f.progress)
+  if(f.aimed===f.progress)return
+  f.aimed=f.progress
+  const d=f.target.clone().sub(cam.position)
+  const turn=Math.atan2(d.x,-d.z)-f.yaw
+  yaw=f.yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*f.progress
+  pitch=T.MathUtils.lerp(f.pitch,Math.atan2(d.y,Math.hypot(d.x,d.z)),f.progress)
+ }
+ function tap(e){
+  if(pending&&pending.pointerType===e.pointerType&&e.timeStamp-pending.timeStamp<330&&
+     Math.hypot(e.clientX-pending.clientX,e.clientY-pending.clientY)<32){
+   clearTap()
+   inspect(e)
+   return
+  }
+  clearTap()
+  // Don't swing a door or lift a shelf on the first half of a double tap.
+  const {clientX,clientY,pointerType,timeStamp}=e
+  pending={clientX,clientY,pointerType,timeStamp,timer:setTimeout(()=>{
+   const event=pending
+   pending=null
+   if(!pickDoor(event))pickDisplay(event)
+  },330)}
+ }
+ function separation(){
+  const [a,b]=fingers.values()
+  return Math.hypot(a.x-b.x,a.y-b.y)
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return
+  canvas.setPointerCapture(e.pointerId)
+  const {clientX:x,clientY:y}=e
+  fingers.set(e.pointerId,{x,y,startX:x,startY:y,time:e.timeStamp,tap:true})
+  if(fingers.size>1){
+   for(const f of fingers.values())f.tap=false
+   clearTap()
+   span=separation()
+  }
+ })
+ canvas.addEventListener('pointermove',e=>{
+  const f=fingers.get(e.pointerId)
+  if(!f)return
+  const {clientX:x,clientY:y}=e
+  const dx=x-f.x,dy=y-f.y
+  if(fingers.size===1&&f.tap){
+   if(Math.hypot(x-f.startX,y-f.startY)<(e.pointerType==='touch'?8:4))return
+   f.tap=false
+   clearTap()
+  }
+  f.x=x;f.y=y
+  if(fingers.size===2){
+   const distance=separation()
+   if(span>2&&distance>2)magnify(distance/span)
+   span=distance
+  }else if(fingers.size===1){
+   const speed=.005/Math.max(1,cam.zoom)
+   yaw+=dx*speed
+   pitch=clamp(pitch-dy*speed,-1.3,1.3)
+   dirty=true
+  }
+ })
+ function release(e){
+  const f=fingers.get(e.pointerId)
+  if(!f)return
+  fingers.delete(e.pointerId)
+  if(fingers.size===2)span=separation()
+  if(e.type==='pointerup'&&f.tap&&e.timeStamp-f.time<650&&
+     Math.hypot(e.clientX-f.startX,e.clientY-f.startY)<(e.pointerType==='touch'?10:5))tap(e)
+ }
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,release)
+ function cancel(){
+  clearTap()
+  fingers.clear()
+ }
+ for(const name of ['blur','pagehide','resize'])window.addEventListener(name,cancel)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
+ // Safari may still initiate native zoom despite the viewport directive.
+ // Keep UI gestures local to the controls. Trackpad pinches use the same lens.
+ document.addEventListener('dblclick',e=>e.preventDefault())
+ document.addEventListener('wheel',e=>{
+  if(!e.ctrlKey)return
+  e.preventDefault()
+  if(e.target===canvas)magnify(Math.exp(-e.deltaY*.01))
+ },{passive:false})
+ let lastScale=1
+ for(const name of ['gesturestart','gesturechange','gestureend']){
+  document.addEventListener(name,e=>{
+   e.preventDefault()
+   if(name==='gesturechange'&&e.target===canvas&&!fingers.size)magnify(e.scale/lastScale)
+   lastScale=e.scale
+  },{passive:false})
+ }
+ return {place,reset,restoreEye}
+})()
+
 // Layout changes never reload the house, reset the door states or turn the visitor.
 let christmas=false
 const furnishing=document.getElementById('mode'), calendarFaces=scene.children.filter(o=>o.userData.juneCalendar)
@@ -14150,11 +14369,12 @@ const juneLight=sofaLight.position.clone()
 const warmLamp=new T.PointLight(0xffe2bc,1800,152,2)
 warmLamp.position.set(229,89,559);warmLamp.layers.enableAll();scene.add(warmLamp);festive.push(warmLamp)
 function setSeason(mode){
+ viewLens.reset()
  furnishing.value=mode
  const was=christmas
  furnished=mode!=='House only'
  christmas=mode==='Christmas'
- document.getElementById('seasonName').textContent=christmas?'DEC 25 · 2003':furnished?'2003 · EVERYDAY':'HOUSE ONLY'
+ houseLighting.setNight(mode==='Night')
  for(const m of movable)m.visible=furnished
  for(const m of deciduous)m.visible=!christmas
  for(const m of summer)m.visible=furnished&&!christmas
@@ -14188,7 +14408,242 @@ function setSeason(mode){
   }
  }
 }
-setSeason(new URLSearchParams(location.search).get('season')==='christmas'?'Christmas':'Everyday')
+// The walkthrough has two render paths. The reduced front rooms shade their
+// own packed attributes. The rest of the house shares materials and batches.
+// Positions below are in the final Three.js coordinates (21 units per foot).
+const houseLighting=(()=>{
+ const night={value:0},contents={value:1}
+ const sky=scene.children.find(o=>o.isHemisphereLight)
+ const day={background:scene.background.clone(),fog:scene.fog.clone(),
+  sky:sky.color.clone(),ground:sky.groundColor.clone(),intensity:sky.intensity,
+  sun:sun.color.clone(),sunlight:sun.intensity}
+ // Reuse the existing Christmas standing light for both furniture layouts.
+ // The front-room shader has a separate contribution for the same source.
+ const floorX=220.34
+ festive.splice(festive.indexOf(warmLamp),1)
+ movable.push(warmLamp)
+ const fan=movable.find(o=>o.isPointLight&&o.position.distanceToSquared(new T.Vector3(458.8,119,396))<1)
+ if(fan)movable.splice(movable.indexOf(fan),1) // hardwired to the family-room ceiling
+ // Draw behind opaque objects, including the tree canopies. The sky turns
+ // with the view, stays at infinity and doesn't participate in picking.
+ const skyDome=new T.Mesh(new T.SphereGeometry(1,32,18),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,
+  vertexShader:`
+   varying vec3 direction;
+   void main(){
+    direction=position;
+    gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
+   }`,
+  fragmentShader:`
+   varying vec3 direction;
+   vec3 scatter(vec2 v){
+    vec3 p=fract(v.xyx*vec3(.1031,.11369,.13787));
+    p+=dot(p,p.yzx+19.19);
+    return fract((p.xxy+p.yzz)*p.zyx);
+   }
+   void main(){
+    vec3 dir=normalize(direction);
+    float h=max(0.,dir.y);
+    vec3 skyColor=mix(vec3(.0016,.003,.013),vec3(.016,.031,.077),exp(-4.2*h));
+    // Equal-area projection keeps the zenith continuous. Draw the stars at
+    // pixel scale so a turn doesn't make individual points blink in and out.
+    vec2 uv=dir.xz*inversesqrt(1.+h)*63.;
+    vec3 cell=scatter(floor(uv));
+    vec2 dx=dFdx(uv),dy=dFdy(uv),offset=fract(uv)-(.23+.54*cell.xy);
+    float area=max(abs(dx.x*dy.y-dx.y*dy.x),.000001);
+    vec2 pixels=vec2(dot(offset,vec2(dy.y,-dy.x)),dot(offset,vec2(-dx.y,dx.x)))/area;
+    float star=smoothstep(.884,1.,cell.z)*exp(-2.1*dot(pixels,pixels));
+    skyColor+=smoothstep(.055,.34,h)*star*vec3(.36,.4,.46);
+    gl_FragColor=vec4(skyColor,1.);
+    #include <colorspace_fragment>
+   }`
+ }))
+ skyDome.name='Midnight sky'
+ skyDome.frustumCulled=false
+ skyDome.raycast=()=>{}
+ skyDome.renderOrder=900
+ skyDome.layers.enableAll()
+ skyDome.visible=false
+ scene.add(skyDome)
+ // Give the existing silk, linen and glass their own backlight. The tapered
+ // family lamp had a non-emissive linen map shared with the bound shade.
+ const lanternColor=new T.Color()
+ for(const o of scene.children){
+  if(!o.isMesh)continue
+  const m=o.material
+  if(o.name==='R36 loose lamps'&&m.map){
+   const b=new T.Box3().setFromObject(o)
+   if(b.min.y>71&&b.max.y>94){
+    m.emissiveMap=m.map
+    m.emissive.setHex(0xffdf9f)
+    m.emissiveIntensity=1.42
+   }
+  }
+  if(o.name==='R36 fixed kids'&&m.emissiveMap){
+   m.emissive.setHex(0xffe4b4)
+   m.emissiveIntensity=.97
+  }
+  if(o.name==='R36 fixed shell'&&o.isInstancedMesh&&o.instanceColor){
+   o.getColorAt(0,lanternColor)
+   if([0xf9edd2,0xffdea1].includes(lanternColor.getHex())){
+    o.material=m.clone()
+    o.material.emissive.setHex(0xffc16b)
+    o.material.emissiveIntensity=2.2
+   }
+  }
+  // The primary bedroom fan's four opal bulbs are packed together and
+  // share the original ivory material with the blinds and console trim.
+  if(o.name==='R36 fixed period'&&m===mats[ivory]&&new T.Box3().setFromObject(o).min.y>300){
+   o.material=m.clone()
+   o.material.emissive.setHex(0xffe1a6)
+   o.material.emissiveIntensity=1.55
+  }
+ }
+ // Front-room lighting uses the existing silk pleats and leading. Locate
+ // only the unlit parts in their packed batches, leaving their brass intact.
+ for(const m of new Set(frontParts.map(o=>o.material))){
+  if(!m.uniforms?.lamps)continue
+  m.uniforms.midnight=night
+  m.fragmentShader='uniform float midnight;\n'+m.fragmentShader
+   .replace('vec3 glint=', 'skyPatch*=1.-.94*midnight; vec3 glint=')
+   .replace('daylight+=lamps*(mix(',`
+     daylight=mix(daylight,vec3(.162,.118,.078)+.06*n.y,midnight);
+     daylight+=lamps*(mix(`)
+   .replace('daylight+=vec3(.93,.98,1.)','daylight+=(1.-midnight)*vec3(.93,.98,1.)')
+   .replace('vec3 lit=albedo*daylight;',`
+     vec3 floorBulb=vec3(220.34+9.*holiday,89.8,559.65);
+     // Christmas already includes the standing lamp next to the tree.
+     daylight+=lamps*((1.-holiday)*pool(floorBulb,n)
+       +.58*pool(vec3(19.35,52.,343.65),n)
+       +.7*pool(vec3(242.7,64.,404.),n));
+     // The brass hood directs light onto the rack and keys.
+     float music=1.-smoothstep(89.,95.,p.y);
+     daylight+=lamps*music*1.3*pool(vec3(34.,91.,411.),n);
+     vec3 lit=albedo*daylight;`)
+   .replace('lit+=albedo*vec3(.54,.425,.32)', 'lit+=(1.-midnight)*albedo*vec3(.54,.425,.32)')
+   .replace('gl_FragColor=vec4(lit,',`
+     if(kind>3.5&&kind<4.5){
+      bool standing=length(p-floorBulb)<17.6;
+      bool small=length(p-vec3(19.35,52.,343.65))<9.65;
+      if(standing||small){
+       float t=standing?(p.y-89.8)/9.5:(p.y-52.)/5.;
+       float hot=max(0.,1.-t*t);
+       lit=lit*.38+(vec3(.48,.21,.06)+vec3(1.25,.9,.42)*hot)*(.86+.27*grain);
+      }
+     }
+     if(kind>4.5&&kind<5.5&&length(p-vec3(242.7,66.,404.))<11.)
+      lit+=albedo*vec3(2.4,1.85,.98)+vec3(.055,.024,.008);
+     if(kind<.5&&length(p-vec3(34.,94.2,411.))<9.2)lit=vec3(2.5,1.86,1.08);
+     gl_FragColor=vec4(lit,`)
+ }
+ // Analytic spill supplements the existing point lights without making
+ // every fragment on a phone evaluate another dozen Three.js lights.
+ const lightFunctions=`
+  uniform float midnight,roomContents;
+  varying vec3 lampPoint;
+  float spill(vec3 d,vec3 n){
+   float q=dot(d,d);
+   return (1.-smoothstep(6400.,32400.,q))*1300./(620.+q)
+          *(.25+.9*max(0.,dot(d,n)*inversesqrt(q+.01)));
+  }
+  float lantern(vec3 d,vec3 n){
+   float q=dot(d,d);
+   float wide=.4+.6*smoothstep(.15,.9,abs(d.y)*inversesqrt(q+.01));
+   return wide*(.27+.85*max(0.,dot(d,n)*inversesqrt(q+.01)))
+          *5700./(680.+q)*(1.-smoothstep(14400.,65000.,q));
+  }`
+ const pools=`
+  {
+   vec3 a=lampPoint;
+   vec3 surfaceNormal=normalize((vec4(normal,0.)*viewMatrix).xyz);
+   vec3 warm=diffuseColor.rgb*vec3(1.,.61,.29);
+   bool mainRoom=a.x>.1&&a.x<588.&&a.z>.1&&a.z<588.&&a.y>-.1&&a.y<353.;
+   bool bay=a.x>0.&&a.x<203.&&a.z<=.1&&a.z>-45.&&a.y>-.1&&a.y<169.;
+   bool wing=a.x>=588.&&a.x<883.&&a.z>0.&&a.z<626.&&a.y>=-48.&&a.y<293.;
+   if(!exteriorWall&&(mainRoom||bay||wing)){
+    // Room bounce keeps the stairwell and the route over the garage legible.
+    float bounce=wing?.145:.19;
+    outgoingLight+=midnight*diffuseColor.rgb*vec3(1.,.742,.49)*bounce;
+    float amber=0.;
+    if(a.x<589.&&a.y<174.){
+     if(a.z>175.&&a.x<336.){
+      amber=roomContents*(.84*spill(vec3(242.7,64.,404.)-a,surfaceNormal)
+            +.68*spill(vec3(19.35,52.,343.65)-a,surfaceNormal)
+            +.44*spill(vec3(34.,91.,411.)-a,surfaceNormal));
+     }else if(a.x>320.&&a.z>197.){
+      vec3 d=vec3(428.55,85.,553.2)-a;
+      amber=roomContents*1.3*spill(d,surfaceNormal);
+      if(dot(d,d)<30.&&diffuseColor.r>.7)outgoingLight+=vec3(1.7,1.2,.62);
+     }
+    }else if(a.x<589.&&a.y>=174.){
+     vec3 center=a.x<290.?vec3(130.,309.,358.):
+                       a.z<265.?vec3(493.,307.,114.):vec3(458.,307.,464.);
+     amber=1.38*spill(center-a,surfaceNormal);
+     // Keep the four translucent opal shades bright on their sloping arms.
+     vec3 d=a-center;
+     if(a.x<290.&&abs(d.y-2.)<5.9&&length(d.xz)<15.&&diffuseColor.r>.58)
+      outgoingLight+=vec3(.86,.55,.26);
+    }
+    outgoingLight+=amber*warm;
+   }else if(a.y<380.&&a.y>=-55.&&a.x>-200.&&a.x<1150.){
+    float pool=0.;
+    if(a.z>=588.&&a.z<900.){
+     pool=lantern(vec3(246.,136.55,605.3)-a,surfaceNormal)
+         +lantern(vec3(342.,136.55,605.3)-a,surfaceNormal)
+         +lantern(vec3(612.,113.55,647.3)-a,surfaceNormal);
+    }else if(a.x>880.)pool=lantern(vec3(901.,79.,297.)-a,surfaceNormal);
+    else if(a.z<0.)pool=lantern(vec3(416.,118.,-18.)-a,surfaceNormal);
+    outgoingLight+=pool*warm*vec3(1.,.84,.69)*mix(.26,1.,midnight);
+   }
+  }`
+ const materials=new Set(scene.children.filter(o=>o.isMesh).map(o=>o.material))
+ const shell=new Set(siteBatches.filter(o=>o.name==='R36 fixed shell').map(o=>o.material))
+ for(const m of materials){
+  if(!m.isMeshPhongMaterial&&!m.isMeshLambertMaterial)continue
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey()
+  const exterior=shell.has(m)
+  m.customProgramCacheKey=()=>key+'-lamp-light-'+exterior
+  m.onBeforeCompile=function(s,renderer){
+   prior.call(this,s,renderer)
+   Object.assign(s.uniforms,{midnight:night,roomContents:contents})
+   s.vertexShader='varying vec3 lampPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    lampPoint=cameraPosition+(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;`)
+   s.fragmentShader='const bool exteriorWall='+exterior+';\n'+lightFunctions+'\n'+s.fragmentShader
+    .replace('float inside=mix(1.-smoothstep(578.', 'float inside=(1.-midnight)*mix(1.-smoothstep(578.')
+    .replace('vec3 env36=mix(', 'vec3 env36=(1.-.94*midnight)*mix(')
+    .replace('colorW=mix(vec3(.22,', 'colorW=(1.-.94*midnight)*mix(vec3(.22,')
+    .replace('#include <opaque_fragment>',pools+'\n#include <opaque_fragment>')
+  }
+ }
+ const leaves=[...materials].filter(m=>m.emissive?.getHex()===0x575d42)
+ function setNight(enabled){
+  // The scene selector updates furnished and christmas before calling here.
+  contents.value=+furnished
+  warmLamp.position.x=floorX+(christmas?9:0)
+  night.value=enabled?1:0
+  skyDome.visible=!!enabled
+  if(enabled){
+   scene.background.setHex(0x101c38)
+   scene.fog.color.setHex(0x152443)
+   scene.fog.density=.00032
+   sky.color.setHex(0x8baaff);sky.groundColor.setHex(0x6979ad);sky.intensity=.21
+   sun.color.setHex(0x9cbdff);sun.intensity=.22
+  }else{
+   scene.background.copy(day.background)
+   scene.fog.color.copy(day.fog.color)
+   scene.fog.density=day.fog.density
+   sky.color.copy(day.sky);sky.groundColor.copy(day.ground);sky.intensity=day.intensity
+   sun.color.copy(day.sun);sun.intensity=day.sunlight
+  }
+  for(const m of leaves)m.emissiveIntensity=enabled?.015:1
+  dirty=true
+ }
+ return {setNight,get night(){return !!night.value}}
+})()
+
+const initialScene=new URLSearchParams(location.search).get('season')
+setSeason(initialScene==='christmas'?'Christmas':initialScene==='night'?'Night':'Everyday')
 
 T.DefaultLoadingManager.onLoad=()=>{sun.shadow.needsUpdate=true;dirty=true}
 document.getElementById('mode').onchange=e=>{e.target.blur();
@@ -14208,7 +14663,13 @@ document.getElementById('mode').onchange=e=>{e.target.blur();
 }
 
 const menu=document.getElementById('jump')
-for(let k in places)menu.add(new Option(k,k))
+
+for(const {id,value,label} of [{"id":"V001","value":"Christmas morning"},{"id":"V003","value":"Christmas dinner"},{"id":"V005","value":"Across the street"},{"id":"V019","value":"Deck view","label":"Deck"},{"id":"V020","value":"Back lawn","label":"Backyard"},{"id":"V023","value":"Yellow shed","label":"Shed"},{"id":"V026","value":"Back steps","label":"Back of house"},{"id":"V028","value":"Maggie"},{"id":"V029","value":"Buffy"},{"id":"V038","value":"Front entry"},{"id":"V039","value":"Living room"},{"id":"V041","value":"Dining room"},{"id":"V047","value":"Kitchen"},{"id":"V058","value":"Family window · #44","label":"Den"},{"id":"V059","value":"Laundry"},{"id":"V064","value":"Garage piles","label":"Garage"},{"id":"V074","value":"Hall bath"},{"id":"V076","value":"Primary bath","label":"Master bath"},{"id":"V078","value":"Ted & Diane"},{"id":"V087","value":"Nate"},{"id":"V094","value":"Kristen"},{"id":"V102","value":"FROG"},{"id":"V117","value":"Breakfast · #43","label":"Breakfast"}]){
+ if(!Object.hasOwn(places,value))continue
+ const option=new Option(label??value,value)
+ option.dataset.viewId=id
+ menu.add(option)
+}
 menu.onchange=()=>{if(menu.value)go(menu.value);menu.selectedIndex=0;menu.blur()}
 function followView(){
  const specials={'#christmas':'Christmas morning','#tree':'Tree · #29','#dinner':'Christmas dinner','#holidaykitchen':'Christmas kitchen'}
@@ -14243,7 +14704,7 @@ runButton.onclick=()=>{
  runButton.blur()
 }
 
-onkeydown=stanceKeys;onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={};drag=null};document.addEventListener("visibilitychange",()=>{if(document.hidden)onblur()})
+onkeydown=stanceKeys;onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={}};document.addEventListener("visibilitychange",()=>{if(document.hidden)onblur()})
 // Inputs are unit vectors. advancePlayer handles speed, diagonals, stair
 // substeps and collisions once, regardless of the combination of devices.
 const walkInput=(()=>{
@@ -14433,10 +14894,6 @@ const walkInput=(()=>{
  return state
 })()
 
-const cv=r.domElement
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
-cv.onpointermove=e=>{if(!drag)return;dirty=true;yaw+=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}
-cv.onlostpointercapture=()=>drag=null
 let last=0
 function frame(t){
  const dt=Math.min(.05,(t-last)/1000);last=t
@@ -14445,13 +14902,15 @@ function frame(t){
  walkInput.poll(dt)
  f+=walkInput.forward
  v+=walkInput.right
+ if(f||v)viewLens.reset()
  if(dogView&&(f||v)){dogView=false;cam.position.y=110}
  if(overlook&&(f||v)){overlook=false;cam.position.y=62}
  if(dollView&&(f||v)){dollView=false;cam.position.y=U+110}
  if((f||v)&&cam.zoom!==1){document.body.classList.remove('atDesk');cam.zoom=1;cam.updateProjectionMatrix()}
  exteriorStep(dt);garageStep(dt);displayStep(dt);utilityStep(dt);deckStep(dt);animateStance(dt);if(!f&&!v&&!dirty){requestAnimationFrame(frame);return}dirty=false;
+ viewLens.restoreEye()
  if(f||v)advancePlayer(dt,f,v)
- cam.position.set(X(x),dogView?36:overlook?1480:height(x,z)+(dollView?61:eye+lift),Z(z));cam.rotation.set(pitch,-yaw,0,'YXZ');frontUpdate();setDetail();reflectBath();drawHouse();requestAnimationFrame(frame)
+ cam.position.set(X(x),dogView?36:overlook?1480:height(x,z)+(dollView?61:eye+lift),Z(z));viewLens.place(t);cam.rotation.set(pitch,-yaw,0,'YXZ');frontUpdate();setDetail();reflectBath();drawHouse();requestAnimationFrame(frame)
 }
 frame(0)
 </script>

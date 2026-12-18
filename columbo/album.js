@@ -46,6 +46,37 @@ if(movie.error)playbackError()
 chapters.forEach(b=>b.onclick=()=>play(+b.dataset.time))
 follow()
 
+// The same video plays from the cover, chapter buttons and native controls.
+// Keep the screen awake only while the film is playing in the foreground.
+if(navigator.wakeLock){
+ let lock=null, requesting=false, inPage=true
+ const needed=()=>inPage&&!document.hidden&&!movie.paused&&!movie.ended&&!movie.error
+ function release(){
+  const held=lock
+  lock=null
+  if(held)held.release().catch(()=>{})
+ }
+ async function syncScreen(){
+  if(!needed())return release()
+  if(requesting||lock&&!lock.released)return
+  requesting=true
+  try{
+   const held=await navigator.wakeLock.request('screen')
+   lock=held
+   held.addEventListener('release',()=>{if(lock===held)lock=null},{once:true})
+   // Pause or navigation can happen while the request is pending.
+   if(!needed())release()
+  }catch{
+   // Power-saving settings can deny the request. Leave playback alone.
+  }finally{requesting=false}
+ }
+ movie.addEventListener('playing',syncScreen)
+ for(const type of ['pause','ended','emptied','error'])movie.addEventListener(type,release)
+ document.addEventListener('visibilitychange',syncScreen)
+ window.addEventListener('pagehide',()=>{inPage=false;release()})
+ window.addEventListener('pageshow',()=>{inPage=true;syncScreen()})
+}
+
 function setCut() {
  $('.pair').style.setProperty('--cut',range.value+'%')
  range.setAttribute('aria-valuetext',range.value+'% photograph, '+(100-range.value)+'% recreation')
@@ -100,7 +131,6 @@ function showDetail(i) {
  const data=tiles[detail].dataset
  $('#detailIndex').textContent='Points of interest   ·   '+count(detail,tiles.length)
  $('#detailName').textContent=data.title
- $('#detailNote').textContent=data.note
  $('#detailPic').src=data.src
  $('#detailPic').alt=data.title
  $('#visit').setAttribute('href',tiles[detail].parentElement.querySelector('.spotLink').getAttribute('href'))

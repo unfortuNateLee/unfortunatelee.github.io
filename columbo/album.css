@@ -52,7 +52,7 @@ aside{position:relative;border-block:1px solid #b6b4a2}
 #chapters button[aria-current]:after{content:'';margin-left:auto;border:5px solid transparent;border-left:7px solid #f6dfb6;border-right:0}
 #album,#places,footer{border-top:1px solid var(--line);margin-top:clamp(40px,4.1vw,65px);padding-top:clamp(25px,2.7vw,42px)}
 .sectionHead{align-items:end;margin-bottom:24px}
-.sectionHead>p,footer p,.detailInfo p{font-size:15px;color:var(--muted);text-wrap:pretty}
+.sectionHead>p,footer p{font-size:15px;color:var(--muted);text-wrap:pretty}
 .sectionHead>p{width:min(46%,540px);padding-bottom:2px}
 .strip{display:flex;gap:8px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c6c3b1 transparent;padding-bottom:5px}
 .strip button{display:block;flex:1 0 68px;border:2px solid transparent;padding:2px;border-radius:5px}
@@ -92,7 +92,7 @@ figcaption{position:absolute;bottom:13px;left:13px;background:#172a22e8;color:wh
 .spotLink svg{width:34px;height:34px;padding:6px;border-radius:50%;background:#e5ecdf;color:var(--ink)}
 .spotLink:is(:hover,:focus-visible) svg{background:var(--ink);color:white}
 footer{padding-bottom:30px;align-items:center}
-footer p,.detailInfo p{margin-top:8px;max-width:680px}
+footer p{margin-top:8px;max-width:680px}
 .bottom{font-size:13px;border-top:1px solid var(--line);padding:20px 0 36px}
 html:has(dialog[open]){overflow:hidden}
 dialog{color:inherit;padding:0 22px 20px;background:var(--paper);width:min(97vw,1680px);max-width:none;max-height:96dvh;border:0;border-radius:8px}
