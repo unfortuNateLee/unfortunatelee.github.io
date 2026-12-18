@@ -79,6 +79,11 @@ Tools I've vibe coded (*i.e.*, through iterative prompting) using Claude and Cod
 </div>
 
 <div class="nl-grid">
+  <a class="nl-card" href="columbo/index.html">
+    <div class="ico">🏡</div>
+    <strong>Back home on Columbo Ave</strong>
+    <small>Vibe-coded recreation of my childhood home from photos and memories.</small>
+  </a>
   <a class="nl-card" href="tools/bitmap_to_SVG_converter.html">
     <div class="ico">🖼️</div>
     <strong>Bitmap → SVG</strong>

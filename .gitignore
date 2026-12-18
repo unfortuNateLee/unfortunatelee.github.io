@@ -17,3 +17,6 @@ _site/
 # Local secrets, never commit
 .env
 *.local
+
+# Full-size source for the Columbo web video
+/columbo/media/everyday-original.mp4
