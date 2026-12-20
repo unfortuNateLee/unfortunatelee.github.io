@@ -127,8 +127,85 @@ footer.sticks { align-items: center }
 </footer>
 <i id="aim" aria-hidden="true" hidden></i>
 <aside id="padHelp" role="status" hidden>Left stick to move · Right stick to look<br>
-A jump · B crouch · X use · Hold LB to run</aside>
-<p id="loading" role="status" style="position:fixed;top:45%;width:100%;text-align:center;color:white;font:18px system-ui">Loading the house…</p>
-<script>window.addEventListener("error",function(e){const status=document.getElementById("loading");if(status && (e.target.tagName==="SCRIPT"||e.message))status.textContent="The house couldn’t start. Reload the page or try another browser."},true)</script>
-<script defer src="three.js"></script>
-<script defer src="house.js"></script>
+A jump · B crouch · X use · Hold LT to run</aside>
+<style>
+#arrival{position:fixed;inset:0;z-index:100;background:linear-gradient(#10272644,#081d1de6),url(textures/arrival.webp?v=d31b4087bbf4) center/cover;display:grid;place-content:center;text-align:center;color:white}
+#arrival strong{font:clamp(30px,6vw,64px) Georgia,serif;letter-spacing:-.035em}
+#arrival p{font-size:16px;margin:18px 0}
+#arrival progress{width:100%;height:7px;accent-color:#ffda93}
+#arrival button{margin:12px auto;padding:10px 20px}
+</style>
+<div id="arrival" role="status">
+<strong>Columbo Avenue</strong>
+<p>Loading the house…</p><progress aria-label="Loading the house"></progress>
+<button hidden onclick="location.reload()">Try again</button>
+</div>
+<link rel="preload" as="script" href="house.js?v=8ba4890a4ded" fetchpriority="high">
+<link rel="preload" as="script" href="explore.js?v=7404331391e8">
+<script>
+const arrival=document.getElementById('arrival')
+const statusLine=arrival.querySelector('p'),meter=arrival.querySelector('progress')
+function failed(){
+ statusLine.textContent='The house couldn’t start. Please reload the page.'
+ arrival.querySelector('button').hidden=false
+ meter.hidden=true
+}
+addEventListener('error',e=>{if(e.message&&arrival.isConnected)failed()})
+const localFiles=location.protocol==='file:',pendingPictures=new Map()
+function localPicture(id,data){pendingPictures.get(id)(data);pendingPictures.delete(id)}
+function script(src){
+ return new Promise((resolve,reject)=>{
+  const tag=document.createElement('script')
+  tag.src=src;tag.onload=resolve;tag.onerror=reject
+  document.head.append(tag)
+ })
+}
+async function picture(path,priority='auto'){
+ const img=new Image()
+ img.fetchPriority=priority
+ if(localFiles){
+  const id=path.split('-').pop().split('.')[0]
+  pendingPictures.set(id,data=>img.src=data)
+  try{await script('offline/'+id+'.js')}finally{pendingPictures.delete(id)}
+ }else img.src=path
+ await img.decode()
+ return img
+}
+let localBytes
+function localRooms(data){localBytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))}
+async function rooms(){
+ let stream
+ if(localFiles){
+  await script('offline/rooms.js?v=8a2a3bc2d817')
+  stream=new Blob([localBytes]).stream();localBytes=null
+ }else{
+  const response=await fetch('rooms.bin?v=073d3adbb0f9')
+  if(!response.ok)throw Error('Rooms unavailable')
+  const length=Number(response.headers.get('content-length'))
+  let loaded=0
+  stream=response.body.pipeThrough(new TransformStream({transform(chunk,controller){
+   loaded+=chunk.length
+   if(length){meter.max=length;meter.value=loaded}
+   statusLine.textContent='Loading rooms · '+(loaded/1e6).toFixed(1)+' MB'
+   controller.enqueue(chunk)
+  }}))
+ }
+ arrival.buffer=await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+arrival.array=([type,offset,count])=>new window[type](arrival.buffer,offset,count)
+arrival.ready=()=>{
+ arrival.buffer=null
+ requestAnimationFrame(()=>arrival.remove())
+}
+const structure=Promise.all([
+ script('three.js?v=61c3da2b4c32'),
+ picture('textures/previews-d0cbe75ba551.webp','high').then(img=>arrival.atlas=img).catch(()=>{})
+]).then(()=>script('house.js?v=8ba4890a4ded'))
+Promise.all([structure,rooms()])
+.then(async()=>{
+ statusLine.textContent='Preparing your view…'
+ meter.removeAttribute('value')
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ await script('explore.js?v=7404331391e8')
+}).catch(failed)
+</script>
