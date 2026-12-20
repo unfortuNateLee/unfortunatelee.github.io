@@ -127,7 +127,8 @@ footer.sticks { align-items: center }
 </footer>
 <i id="aim" aria-hidden="true" hidden></i>
 <aside id="padHelp" role="status" hidden>Left stick to move · Right stick to look<br>
-A jump · B crouch · X use · Hold LT to run</aside>
+A jump · B crouch · Hold LT to run<br>
+X use · Double-press X to zoom in or out</aside>
 <style>
 #arrival{position:fixed;inset:0;z-index:100;background:linear-gradient(#10272644,#081d1de6),url(textures/arrival.webp?v=d31b4087bbf4) center/cover;display:grid;place-content:center;text-align:center;color:white}
 #arrival strong{font:clamp(30px,6vw,64px) Georgia,serif;letter-spacing:-.035em}
@@ -141,7 +142,7 @@ A jump · B crouch · X use · Hold LT to run</aside>
 <button hidden onclick="location.reload()">Try again</button>
 </div>
 <link rel="preload" as="script" href="house.js?v=8ba4890a4ded" fetchpriority="high">
-<link rel="preload" as="script" href="explore.js?v=7404331391e8">
+<link rel="preload" as="script" href="explore.js?v=6ef66bea58cb">
 <script>
 const arrival=document.getElementById('arrival')
 const statusLine=arrival.querySelector('p'),meter=arrival.querySelector('progress')
@@ -206,6 +207,6 @@ Promise.all([structure,rooms()])
  statusLine.textContent='Preparing your view…'
  meter.removeAttribute('value')
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
- await script('explore.js?v=7404331391e8')
+ await script('explore.js?v=6ef66bea58cb')
 }).catch(failed)
 </script>

@@ -564,8 +564,12 @@ const viewLens=(()=>{
  function restoreEye(){
   if(focus)cam.position.copy(focus.eye)
  }
- function reset(){
-  clearTap()
+ function cancelPad(){
+  if(pending?.pointerType==='gamepad')clearTap()
+ }
+ function reset(walking=false){
+  // Walking exits inspection, but a single X can still use a nearby door.
+  if(!walking||pending?.pointerType!=='gamepad')clearTap()
   if(base===null)return
   restoreEye()
   if(focus){
@@ -770,7 +774,7 @@ const viewLens=(()=>{
    lastScale=e.scale
   },{passive:false})
  }
- return {place,reset,restoreEye}
+ return {place,reset,restoreEye,tap,cancelPad}
 })()
 
 // Layout changes never reload the house, reset the door states or turn the visitor.
@@ -1286,6 +1290,7 @@ const walkInput=(()=>{
   clearTimeout(helpTimer)
  }
  function disconnect(){
+  viewLens.cancelPad()
   active=null
   previous=0
   state.running=false
@@ -1310,7 +1315,7 @@ const walkInput=(()=>{
  function use(){
   const box=r.domElement.getBoundingClientRect()
   const center={clientX:box.left+box.width/2,clientY:box.top+box.height/2}
-  if(!pickDoor(center))pickDisplay(center)
+  viewLens.tap({...center,pointerType:'gamepad',timeStamp:performance.now()})
  }
  function readPad(){
   if(paused||document.hidden||!available)return null
@@ -1343,6 +1348,7 @@ const walkInput=(()=>{
   }else if(!neutral){
    const {index,mx,my,lx,ly,buttons}=pad
    if(index!==active){
+    viewLens.cancelPad()
     active=index
     previous=0
     help.hidden=false
@@ -1382,7 +1388,7 @@ function frame(t){
  walkInput.poll(dt)
  f+=walkInput.forward
  v+=walkInput.right
- if(f||v)viewLens.reset()
+ if(f||v)viewLens.reset(true)
  if(dogView&&(f||v)){dogView=false;cam.position.y=110}
  if(overlook&&(f||v)){overlook=false;cam.position.y=62}
  if(dollView&&(f||v)){dollView=false;cam.position.y=U+110}
